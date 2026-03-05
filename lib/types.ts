@@ -1,4 +1,4 @@
-﻿export type RitaseRecord = {
+export type RitaseRecord = {
   id: number;
   tanggal: string;
   no_pol: string;
