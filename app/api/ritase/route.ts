@@ -9,21 +9,32 @@ export async function POST(req: NextRequest) {
     if (!tanggal || !no_pol || !jumlah_ritase || !jumlah_tonase) {
       return NextResponse.json(
         { error: "Semua field wajib diisi" },
-        { status: 400 }
+        { status: 400 },
       );
     }
+
+    // Check for existing records with same no_pol + tanggal
+    const dupeCheck = await pool.query(
+      `SELECT COUNT(*) as cnt FROM ritase WHERE no_pol = $1 AND tanggal = $2`,
+      [no_pol, tanggal],
+    );
+    const hasDuplicate = parseInt(dupeCheck.rows[0].cnt) > 0;
+
     const result = await pool.query(
       `INSERT INTO ritase (tanggal, no_pol, jumlah_ritase, jumlah_tonase)
        VALUES ($1, $2, $3, $4) RETURNING *`,
-      [tanggal, no_pol, jumlah_ritase, jumlah_tonase]
+      [tanggal, no_pol, jumlah_ritase, jumlah_tonase],
     );
 
-    return NextResponse.json({ data: result.rows[0] }, { status: 201 });
+    return NextResponse.json(
+      { data: result.rows[0], duplicate_warning: hasDuplicate },
+      { status: 201 },
+    );
   } catch (error) {
     console.error(error);
     return NextResponse.json(
       { error: "Gagal menyimpan data" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -72,7 +83,7 @@ export async function GET(req: NextRequest) {
        ${whereClause}
        GROUP BY no_pol
        ORDER BY no_pol`,
-      params
+      params,
     );
 
     // Summary by month (MTD)
@@ -88,13 +99,13 @@ export async function GET(req: NextRequest) {
        ${whereClause}
        GROUP BY TO_CHAR(tanggal, 'YYYY-MM'), TO_CHAR(tanggal, 'Mon YYYY'), no_pol
        ORDER BY month, no_pol`,
-      params
+      params,
     );
 
     // Raw records
     const rawResult = await pool.query(
       `SELECT * FROM ritase ${whereClause} ORDER BY tanggal DESC, no_pol`,
-      params
+      params,
     );
 
     return NextResponse.json({
@@ -106,7 +117,7 @@ export async function GET(req: NextRequest) {
     console.error(error);
     return NextResponse.json(
       { error: "Gagal mengambil data" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -123,7 +134,7 @@ export async function DELETE(req: NextRequest) {
     console.error(error);
     return NextResponse.json(
       { error: "Gagal menghapus data" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -142,20 +153,20 @@ export async function PUT(req: NextRequest) {
     ) {
       return NextResponse.json(
         { error: "Semua field wajib diisi" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     const result = await pool.query(
       `UPDATE ritase SET tanggal = $1, no_pol = $2, jumlah_ritase = $3, jumlah_tonase = $4
        WHERE id = $5 RETURNING *`,
-      [tanggal, no_pol, jumlah_ritase, jumlah_tonase, id]
+      [tanggal, no_pol, jumlah_ritase, jumlah_tonase, id],
     );
 
     if (result.rowCount === 0) {
       return NextResponse.json(
         { error: "Data tidak ditemukan" },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
@@ -164,7 +175,7 @@ export async function PUT(req: NextRequest) {
     console.error(error);
     return NextResponse.json(
       { error: "Gagal mengupdate data" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

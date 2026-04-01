@@ -83,6 +83,25 @@ export default function RecordsTable({ data, onDelete }: Props) {
     setEditLoading(false);
   };
 
+  // Detect duplicate NO POL on same date
+  const getDuplicateFlag = (row: RitaseRecord) => {
+    const dateStr = new Date(row.tanggal).toISOString().split("T")[0];
+    const dupes = data.filter((r) => {
+      const rDate = new Date(r.tanggal).toISOString().split("T")[0];
+      return r.id !== row.id && r.no_pol === row.no_pol && rDate === dateStr;
+    });
+    return dupes.length > 0;
+  };
+
+  // Sort: flagged rows first
+  const sortedData = [...data].sort((a, b) => {
+    const aFlag = getDuplicateFlag(a) || !VALID_NO_POL.includes(a.no_pol);
+    const bFlag = getDuplicateFlag(b) || !VALID_NO_POL.includes(b.no_pol);
+    if (aFlag && !bFlag) return -1;
+    if (!aFlag && bFlag) return 1;
+    return 0;
+  });
+
   if (data.length === 0) {
     return (
       <div className="text-center py-16 text-gray-500">
@@ -119,13 +138,14 @@ export default function RecordsTable({ data, onDelete }: Props) {
             </tr>
           </thead>
           <tbody>
-            {data.map((row, i) => {
+            {sortedData.map((row, i) => {
               const isEditing = editingId === row.id;
               const tonPerRit =
                 row.jumlah_ritase > 0
                   ? (Number(row.jumlah_tonase) / row.jumlah_ritase).toFixed(2)
                   : "0.00";
               const isRegistered = VALID_NO_POL.includes(row.no_pol);
+              const isDuplicate = getDuplicateFlag(row);
 
               if (isEditing) {
                 return (
@@ -241,6 +261,11 @@ export default function RecordsTable({ data, onDelete }: Props) {
                     {!isRegistered && (
                       <span className="ml-2 text-[10px] bg-orange-500/20 text-orange-400 border border-orange-500/30 px-1.5 py-0.5 rounded-full">
                         belum terdaftar
+                      </span>
+                    )}
+                    {isDuplicate && (
+                      <span className="ml-2 text-[10px] bg-red-500/20 text-red-400 border border-red-500/30 px-1.5 py-0.5 rounded-full">
+                        ⚠️ duplikat tanggal
                       </span>
                     )}
                   </td>

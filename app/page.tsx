@@ -8,11 +8,14 @@ import FilterPanel from "@/components/FilterPanel";
 import SummaryTable from "@/components/SummaryTable";
 import MTDTable from "@/components/MTDTable";
 import RecordsTable from "@/components/RecordsTable";
+import OcrImport from "@/components/OcrImport";
 
 export type { RitaseRecord, SummaryRow, MTDRow, FilterState };
 
 export default function Home() {
-  const [activeTab, setActiveTab] = useState<"input" | "monitor">("monitor");
+  const [activeTab, setActiveTab] = useState<"input" | "monitor" | "ocr">(
+    "monitor",
+  );
   const [filter, setFilter] = useState<FilterState>({
     month: "",
     no_pol: "",
@@ -25,7 +28,7 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [initialized, setInitialized] = useState(false);
   const [viewMode, setViewMode] = useState<"summary" | "mtd" | "records">(
-    "summary"
+    "summary",
   );
 
   const initDB = useCallback(async () => {
@@ -106,6 +109,16 @@ export default function Home() {
             >
               ➕ Input Data
             </button>
+            <button
+              onClick={() => setActiveTab("ocr")}
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                activeTab === "ocr"
+                  ? "bg-yellow-500 text-gray-900"
+                  : "bg-gray-800 text-gray-300 hover:bg-gray-700"
+              }`}
+            >
+              📄 OCR Import
+            </button>
           </div>
         </div>
       </header>
@@ -118,6 +131,22 @@ export default function Home() {
               fetchData();
               setActiveTab("monitor");
             }}
+            existingRecords={records.map((r) => ({
+              tanggal: r.tanggal,
+              no_pol: r.no_pol,
+            }))}
+          />
+        ) : activeTab === "ocr" ? (
+          <OcrImport
+            validNoPol={VALID_NO_POL}
+            onSuccess={() => {
+              fetchData();
+              setActiveTab("monitor");
+            }}
+            existingRecords={records.map((r) => ({
+              tanggal: r.tanggal,
+              no_pol: r.no_pol,
+            }))}
           />
         ) : (
           <div className="space-y-6">

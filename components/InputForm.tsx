@@ -5,9 +5,14 @@ import { useState } from "react";
 type Props = {
   validNoPol: string[];
   onSuccess: () => void;
+  existingRecords?: { tanggal: string; no_pol: string }[];
 };
 
-export default function InputForm({ validNoPol, onSuccess }: Props) {
+export default function InputForm({
+  validNoPol,
+  onSuccess,
+  existingRecords = [],
+}: Props) {
   const [form, setForm] = useState({
     tanggal: new Date().toISOString().split("T")[0],
     no_pol: "",
@@ -21,10 +26,20 @@ export default function InputForm({ validNoPol, onSuccess }: Props) {
   const [showDropdown, setShowDropdown] = useState(false);
 
   const filteredNoPol = validNoPol.filter((p) =>
-    p.toLowerCase().includes(nopolSearch.toLowerCase())
+    p.toLowerCase().includes(nopolSearch.toLowerCase()),
   );
 
   const isValidNoPol = validNoPol.includes(form.no_pol);
+
+  // Check for duplicate NO POL on same date
+  const isDuplicateDate =
+    form.no_pol && form.tanggal
+      ? existingRecords.some((r) => {
+          const dbDate = r.tanggal.split("T")[0];
+          return r.no_pol === form.no_pol && dbDate === form.tanggal;
+        })
+      : false;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
@@ -101,6 +116,18 @@ export default function InputForm({ validNoPol, onSuccess }: Props) {
             />
           </div>
 
+          {/* Duplicate Date Warning */}
+          {isDuplicateDate && (
+            <div className="p-3 bg-red-900/30 border border-red-500/40 rounded-lg text-red-300 text-sm flex items-start gap-2">
+              <span>⚠️</span>
+              <span>
+                <strong>Peringatan:</strong> No Pol{" "}
+                <strong>{form.no_pol}</strong> sudah ada data pada tanggal{" "}
+                <strong>{form.tanggal}</strong>. Ini mungkin duplikat!
+              </span>
+            </div>
+          )}
+
           {/* No Polisi */}
           <div className="relative">
             <label className="block text-sm font-medium text-gray-300 mb-1">
@@ -122,8 +149,8 @@ export default function InputForm({ validNoPol, onSuccess }: Props) {
                 form.no_pol && !isValidNoPol
                   ? "border-orange-500 focus:border-orange-400"
                   : form.no_pol && isValidNoPol
-                  ? "border-green-500 focus:border-green-400"
-                  : "border-gray-700 focus:border-yellow-500"
+                    ? "border-green-500 focus:border-green-400"
+                    : "border-gray-700 focus:border-yellow-500"
               }`}
             />
             {form.no_pol && !isValidNoPol && (
