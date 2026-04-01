@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { VALID_NO_POL } from "@/lib/noPol";
 import { RitaseRecord, SummaryRow, MTDRow, FilterState } from "@/lib/types";
 import InputForm from "@/components/InputForm";
 import FilterPanel from "@/components/FilterPanel";
@@ -9,13 +8,14 @@ import SummaryTable from "@/components/SummaryTable";
 import MTDTable from "@/components/MTDTable";
 import RecordsTable from "@/components/RecordsTable";
 import OcrImport from "@/components/OcrImport";
+import NoPolManager from "@/components/NoPolManager";
 
 export type { RitaseRecord, SummaryRow, MTDRow, FilterState };
 
 export default function Home() {
-  const [activeTab, setActiveTab] = useState<"input" | "monitor" | "ocr">(
-    "monitor",
-  );
+  const [activeTab, setActiveTab] = useState<
+    "input" | "monitor" | "ocr" | "nopol"
+  >("monitor");
   const [filter, setFilter] = useState<FilterState>({
     month: "",
     no_pol: "",
@@ -30,6 +30,7 @@ export default function Home() {
   const [viewMode, setViewMode] = useState<"summary" | "mtd" | "records">(
     "summary",
   );
+  const [validNoPol, setValidNoPol] = useState<string[]>([]);
 
   const initDB = useCallback(async () => {
     if (initialized) return;
@@ -38,6 +39,14 @@ export default function Home() {
       setInitialized(true);
     } catch {}
   }, [initialized]);
+
+  const fetchNoPol = useCallback(async () => {
+    try {
+      const res = await fetch("/api/nopol");
+      const data = await res.json();
+      if (data.data) setValidNoPol(data.data);
+    } catch {}
+  }, []);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -62,8 +71,12 @@ export default function Home() {
   }, [initDB]);
 
   useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+    if (initialized) fetchNoPol();
+  }, [initialized, fetchNoPol]);
+
+  useEffect(() => {
+    if (initialized) fetchData();
+  }, [initialized, fetchData]);
 
   const totalRitase = summary.reduce((a, b) => a + Number(b.total_ritase), 0);
   const totalTonase = summary.reduce((a, b) => a + Number(b.total_tonase), 0);
@@ -119,6 +132,16 @@ export default function Home() {
             >
               📄 OCR Import
             </button>
+            <button
+              onClick={() => setActiveTab("nopol")}
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                activeTab === "nopol"
+                  ? "bg-yellow-500 text-gray-900"
+                  : "bg-gray-800 text-gray-300 hover:bg-gray-700"
+              }`}
+            >
+              🚛 No Pol
+            </button>
           </div>
         </div>
       </header>
@@ -126,7 +149,7 @@ export default function Home() {
       <main className="max-w-7xl mx-auto px-4 py-6">
         {activeTab === "input" ? (
           <InputForm
-            validNoPol={VALID_NO_POL}
+            validNoPol={validNoPol}
             onSuccess={() => {
               fetchData();
               setActiveTab("monitor");
@@ -138,7 +161,7 @@ export default function Home() {
           />
         ) : activeTab === "ocr" ? (
           <OcrImport
-            validNoPol={VALID_NO_POL}
+            validNoPol={validNoPol}
             onSuccess={() => {
               fetchData();
               setActiveTab("monitor");
@@ -147,6 +170,11 @@ export default function Home() {
               tanggal: r.tanggal,
               no_pol: r.no_pol,
             }))}
+          />
+        ) : activeTab === "nopol" ? (
+          <NoPolManager
+            validNoPol={validNoPol}
+            onUpdate={fetchNoPol}
           />
         ) : (
           <div className="space-y-6">
@@ -182,7 +210,7 @@ export default function Home() {
             <FilterPanel
               filter={filter}
               setFilter={setFilter}
-              validNoPol={VALID_NO_POL}
+              validNoPol={validNoPol}
               onRefresh={fetchData}
               loading={loading}
             />
@@ -214,10 +242,18 @@ export default function Home() {
               </div>
             ) : (
               <>
-                {viewMode === "summary" && <SummaryTable data={summary} />}
-                {viewMode === "mtd" && <MTDTable data={mtd} />}
+                {viewMode === "summary" && (
+                  <SummaryTable data={summary} validNoPol={validNoPol} />
+                )}
+                {viewMode === "mtd" && (
+                  <MTDTable data={mtd} validNoPol={validNoPol} />
+                )}
                 {viewMode === "records" && (
-                  <RecordsTable data={records} onDelete={fetchData} />
+                  <RecordsTable
+                    data={records}
+                    onDelete={fetchData}
+                    validNoPol={validNoPol}
+                  />
                 )}
               </>
             )}

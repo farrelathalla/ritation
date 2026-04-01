@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { RitaseRecord } from "@/lib/types";
-import { VALID_NO_POL } from "@/lib/noPol";
 
 type Props = {
   data: RitaseRecord[];
   onDelete: () => void;
+  validNoPol: string[];
 };
 
 type EditState = {
@@ -16,7 +16,7 @@ type EditState = {
   jumlah_tonase: string;
 };
 
-export default function RecordsTable({ data, onDelete }: Props) {
+export default function RecordsTable({ data, onDelete, validNoPol }: Props) {
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [confirmId, setConfirmId] = useState<number | null>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -95,8 +95,8 @@ export default function RecordsTable({ data, onDelete }: Props) {
 
   // Sort: flagged rows first
   const sortedData = [...data].sort((a, b) => {
-    const aFlag = getDuplicateFlag(a) || !VALID_NO_POL.includes(a.no_pol);
-    const bFlag = getDuplicateFlag(b) || !VALID_NO_POL.includes(b.no_pol);
+    const aFlag = getDuplicateFlag(a) || !validNoPol.includes(a.no_pol);
+    const bFlag = getDuplicateFlag(b) || !validNoPol.includes(b.no_pol);
     if (aFlag && !bFlag) return -1;
     if (!aFlag && bFlag) return 1;
     return 0;
@@ -144,7 +144,7 @@ export default function RecordsTable({ data, onDelete }: Props) {
                 row.jumlah_ritase > 0
                   ? (Number(row.jumlah_tonase) / row.jumlah_ritase).toFixed(2)
                   : "0.00";
-              const isRegistered = VALID_NO_POL.includes(row.no_pol);
+              const isRegistered = validNoPol.includes(row.no_pol);
               const isDuplicate = getDuplicateFlag(row);
 
               if (isEditing) {
@@ -175,13 +175,13 @@ export default function RecordsTable({ data, onDelete }: Props) {
                         }
                         className={`bg-gray-800 border rounded px-2 py-1 text-white text-xs w-full focus:outline-none ${
                           editForm.no_pol &&
-                          !VALID_NO_POL.includes(editForm.no_pol)
+                          !validNoPol.includes(editForm.no_pol)
                             ? "border-orange-500"
                             : "border-gray-600 focus:border-yellow-500"
                         }`}
                       />
                       {editForm.no_pol &&
-                        !VALID_NO_POL.includes(editForm.no_pol) && (
+                        !validNoPol.includes(editForm.no_pol) && (
                           <span className="text-[10px] text-orange-400">
                             belum terdaftar
                           </span>

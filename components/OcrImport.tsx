@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useRef, useCallback, useEffect } from "react";
-import { VALID_NO_POL } from "@/lib/noPol";
 
 type OcrRow = {
   id: string;
@@ -431,7 +430,7 @@ export default function OcrImport({
                         className="w-full bg-gray-900 border border-gray-600 rounded px-2 py-1 text-white text-xs focus:outline-none focus:border-yellow-500"
                       />
                       {manualNoPolFocused && (() => {
-                        const filtered = VALID_NO_POL.filter((p) =>
+                        const filtered = validNoPol.filter((p) =>
                           p.toLowerCase().includes(manualForm.no_pol.toLowerCase())
                         );
                         return filtered.length > 0 ? (
@@ -542,13 +541,13 @@ export default function OcrImport({
                                 }
                                 className={`w-full bg-gray-800 border rounded px-2 py-1 text-white text-xs focus:outline-none ${
                                   editForm.no_pol &&
-                                  !VALID_NO_POL.includes(editForm.no_pol)
+                                  !validNoPol.includes(editForm.no_pol)
                                     ? "border-orange-500"
                                     : "border-gray-600 focus:border-yellow-500"
                                 }`}
                               />
                               {editNoPolFocused && (() => {
-                                const filtered = VALID_NO_POL.filter((p) =>
+                                const filtered = validNoPol.filter((p) =>
                                   p.toLowerCase().includes(editForm.no_pol.toLowerCase())
                                 );
                                 return filtered.length > 0 ? (

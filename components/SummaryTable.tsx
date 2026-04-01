@@ -1,13 +1,13 @@
 "use client";
 
 import { SummaryRow } from "@/lib/types";
-import { VALID_NO_POL } from "@/lib/noPol";
 
 type Props = {
   data: SummaryRow[];
+  validNoPol: string[];
 };
 
-export default function SummaryTable({ data }: Props) {
+export default function SummaryTable({ data, validNoPol }: Props) {
   if (data.length === 0) {
     return (
       <div className="text-center py-16 text-gray-500">
@@ -41,7 +41,7 @@ export default function SummaryTable({ data }: Props) {
           <tbody>
             {" "}
             {data.map((row, i) => {
-              const isRegistered = VALID_NO_POL.includes(row.no_pol);
+              const isRegistered = validNoPol.includes(row.no_pol);
               return (
                 <tr
                   key={row.no_pol}

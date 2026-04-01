@@ -1,5 +1,5 @@
-// Dummy list of valid police numbers (No Polisi) for coal trucks
-export const VALID_NO_POL = [
+// Seed data for no_pol table — only used during DB initialization
+export const SEED_NO_POL = [
   "B 9615 SYX",
   "B 9623 SYX",
   "B 9639 SYX",
@@ -61,6 +61,5 @@ export const VALID_NO_POL = [
   "B 9711 SYY",
   "B 9722 SYY",
   "B 9745 SYY",
+  "B 9509 SYX",
 ];
-
-export type NoPol = (typeof VALID_NO_POL)[number];

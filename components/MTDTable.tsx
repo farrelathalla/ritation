@@ -1,13 +1,13 @@
 "use client";
 
 import { MTDRow } from "@/lib/types";
-import { VALID_NO_POL } from "@/lib/noPol";
 
 type Props = {
   data: MTDRow[];
+  validNoPol: string[];
 };
 
-export default function MTDTable({ data }: Props) {
+export default function MTDTable({ data, validNoPol }: Props) {
   if (data.length === 0) {
     return (
       <div className="text-center py-16 text-gray-500">
@@ -34,11 +34,11 @@ export default function MTDTable({ data }: Props) {
         const { label, rows } = monthMap[month];
         const totalRitase = rows.reduce(
           (a, b) => a + Number(b.total_ritase),
-          0
+          0,
         );
         const totalTonase = rows.reduce(
           (a, b) => a + Number(b.total_tonase),
-          0
+          0,
         );
 
         return (
@@ -91,7 +91,7 @@ export default function MTDTable({ data }: Props) {
                 </thead>{" "}
                 <tbody>
                   {rows.map((row, i) => {
-                    const isRegistered = VALID_NO_POL.includes(row.no_pol);
+                    const isRegistered = validNoPol.includes(row.no_pol);
                     return (
                       <tr
                         key={row.no_pol}
