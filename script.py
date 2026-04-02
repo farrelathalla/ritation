@@ -4,7 +4,7 @@ import json
 import time
 
 # 1. Masukkan API Key kamu di sini
-API_KEY = "AIzaSyAuqntxEXa4Y17h86RLSphlq67VLaRpN1k"
+API_KEY = ""
 
 # 2. Inisialisasi Client Baru (Format SDK terbaru)
 client = genai.Client(api_key=API_KEY)
